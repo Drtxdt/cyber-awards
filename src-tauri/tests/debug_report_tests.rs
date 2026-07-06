@@ -36,7 +36,7 @@ fn debug_report_keeps_unknown_large_candidates_for_later_rule_work() {
         },
         top_large_items: vec![],
         spotlight_metrics: vec![],
-        final_award: "🏆 Windows 模范居民".to_string(),
+        final_award: "Windows 模范居民".to_string(),
         easter_egg: None,
     };
     let raw_large = vec![

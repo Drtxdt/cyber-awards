@@ -15,6 +15,9 @@ const muted = ref(false);
 const bgmAudio = ref<HTMLAudioElement | null>(null);
 const exportingDebug = ref(false);
 const debugExportPath = ref("");
+const scanProgress = ref(0);
+const scanProgressText = ref("正在等待颁奖典礼开幕");
+const progressTimer = ref<number | null>(null);
 
 const categoryLabels: Record<HonorCategory, string> = {
   messaging: "通讯软件代表团",
@@ -63,6 +66,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   stopMusic();
+  stopProgress();
 });
 
 async function checkEverything() {
@@ -89,14 +93,48 @@ async function scanHonors() {
   state.value = "scanning";
   report.value = null;
   debugExportPath.value = "";
+  startProgress();
   startMusic();
   try {
     await delay(1200);
     report.value = await invoke<HonorReport>("scan_honors");
+    finishProgress();
     state.value = "done";
   } catch (error) {
+    stopProgress();
     state.value = "error";
     errorMessage.value = String(error);
+  }
+}
+
+function startProgress() {
+  stopProgress();
+  scanProgress.value = 8;
+  scanProgressText.value = "正在请 Everything 宣读提名名单";
+  progressTimer.value = window.setInterval(() => {
+    if (scanProgress.value < 35) {
+      scanProgress.value += 4;
+      scanProgressText.value = "正在请 Everything 宣读提名名单";
+    } else if (scanProgress.value < 75) {
+      scanProgress.value += 3;
+      scanProgressText.value = "正在整理 Windows 荣誉档案";
+    } else if (scanProgress.value < 92) {
+      scanProgress.value += 1;
+      scanProgressText.value = "正在盖章、拉横幅、奏乐";
+    }
+  }, 180);
+}
+
+function finishProgress() {
+  stopProgress();
+  scanProgress.value = 100;
+  scanProgressText.value = "荣誉名单已经盖章";
+}
+
+function stopProgress() {
+  if (progressTimer.value !== null) {
+    window.clearInterval(progressTimer.value);
+    progressTimer.value = null;
   }
 }
 
@@ -168,15 +206,15 @@ function stopMusic() {
 <template>
   <main class="app-shell" :class="`state-${state}`">
     <audio ref="bgmAudio" :src="bgmUrl" preload="auto" loop></audio>
-    <div class="sky sky-a">✦ ✹ ✦</div>
-    <div class="sky sky-b">🎆 🎊 🧧</div>
+    <div class="sky sky-a">喜报</div>
+    <div class="sky sky-b">年度表彰</div>
     <button class="sound-toggle" type="button" @click="toggleMute">
       {{ muted ? "开锣鼓" : "静音" }}
     </button>
 
     <section class="hero">
       <p class="committee">Windows 荣誉委员会 · 2026 年度表彰大会</p>
-      <h1>🎉🎉🎉<br />喜 报</h1>
+      <h1>喜 报</h1>
       <p class="subtitle">
         经过 Windows 荣誉委员会严格审核，<br />
         您成功获得：<strong>《2026 Windows 杰出贡献奖》</strong>
@@ -203,11 +241,15 @@ function stopMusic() {
     </section>
 
     <section v-else-if="state === 'scanning'" class="stage scanning">
-      <div class="fireworks">🎆🎆🎆</div>
+      <div class="progress-medal">荣誉统计中</div>
       <h2>正在统计您的 Windows 荣誉...</h2>
-      <p>礼炮装填中，横幅展开中，开发环境代表团正在整理队形。</p>
-      <div class="confetti" aria-hidden="true">
-        <span v-for="n in 36" :key="n"></span>
+      <p>{{ scanProgressText }}</p>
+      <div class="progress-wrap" role="progressbar" :aria-valuenow="scanProgress" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar" :style="{ width: `${scanProgress}%` }"></div>
+      </div>
+      <div class="progress-number">{{ scanProgress }}%</div>
+      <div class="ribbon-lines" aria-hidden="true">
+        <span v-for="n in 10" :key="n"></span>
       </div>
     </section>
 

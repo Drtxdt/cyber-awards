@@ -55,6 +55,61 @@ fn classifies_debug_report_large_candidates_as_honors() {
 }
 
 #[test]
+fn classifies_more_mystery_guests_from_latest_debug_report() {
+    let developer_paths = [
+        r"E:\pi\JetRover_Orin_20260122.part06.rar",
+        r"D:\lceda-pro\resources\app\assets\db\lceda-std.elib",
+        r"C:\Users\dell\.gradle\caches\8.14\transforms\arm64-v8a\libflutter.so",
+        r"D:\flutter\bin\cache\artifacts\engine\windows-x64\flutter_windows.dll.pdb",
+        r"E:\LLVM-18.1.8-win64.exe",
+    ];
+    for path in developer_paths {
+        assert_eq!(classify_path(path), Some(HonorCategory::Developer), "{path}");
+    }
+
+    let messaging_paths = [
+        r"E:\QQ Downloads\2025杭电暑期多校-全部数据.zip",
+        r"E:\xwechat_files\wxid_01alcl3p3ebt22_a5df\msg\file\2025-05\Python3网络爬虫开发实战 第2版.pdf",
+        r"E:\Tencent Files\Tencent Files\3775516122\nt_qq\nt_db\nt_msg.db",
+    ];
+    for path in messaging_paths {
+        assert_eq!(classify_path(path), Some(HonorCategory::Messaging), "{path}");
+    }
+
+    let large_paths = [
+        r"E:\大学文件\2026计算机系统CS\讨论一\input.mp4",
+        r"D:\dell\Videos\屏幕录制\屏幕录制 2026-05-30 134816.mp4",
+        r"E:\ebook\Python\图灵进阶系列\Python3网络爬虫开发实战 第2版 (崔庆才) (Z-Library).pdf",
+        r"E:\2026037008-智农云盾——AI病虫害识别与智能巡检车的“云车联动”设计\2026037008-04作品演示视频\2026037008-作品演示视频.mp4",
+    ];
+    for path in large_paths {
+        assert_eq!(classify_path(path), Some(HonorCategory::Large), "{path}");
+    }
+
+    let cache_paths = [
+        r"E:\cpp_education\ACM\2025暑期集训-比赛\校内训练第二次\day3\summer-camp-2024-day3-data.zip",
+        r"E:\QQ Downloads\day3.rar",
+    ];
+    for path in cache_paths {
+        assert_eq!(classify_path(path), Some(HonorCategory::Cache), "{path}");
+    }
+}
+
+#[test]
+fn keeps_system_sensitive_large_files_out_of_honor_rules() {
+    let system_paths = [
+        r"D:\pagefile.sys",
+        r"C:\System Volume Information\{6eb0e5be-76a1-11f1-aac0-005056c00008}{3808876b-c176-4e48-b7ae-04046e6cc752}",
+        r"C:\Windows\Installer\232ae.msi",
+        r"D:\$RECYCLE.BIN\S-1-5-21-2548711782-3190991558-1812682935-1001\$ROZTDUZ.zip",
+        r"C:\Recovery\OEM\winre.wim",
+    ];
+    for path in system_paths {
+        assert_eq!(classify_path(path), None, "{path}");
+    }
+}
+
+#[test]
 fn extracts_tool_versions_without_duplicates() {
     let versions = extract_versions(&[
         r"C:\Program Files\nodejs\node-v20.11.1.exe".to_string(),
@@ -70,6 +125,7 @@ fn extracts_tool_versions_without_duplicates() {
 fn final_award_prefers_full_stack_developer_easter_egg() {
     let award = generate_final_award(8, 6, 11, 14, true);
 
-    assert_eq!(award.title, "🏆 Windows 全栈模范居民");
+    assert_eq!(award.title, "Windows 全栈模范居民");
+    assert!(!award.title.contains('\u{1F3C6}'));
     assert!(award.easter_egg.unwrap().contains("Node、Rust、Python、Go、Java、Docker、WSL"));
 }
