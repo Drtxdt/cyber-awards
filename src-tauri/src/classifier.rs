@@ -6,8 +6,15 @@ pub fn classify_path(path: &str) -> Option<HonorCategory> {
     let lower = path.to_ascii_lowercase();
     SOFTWARE_RULES
         .iter()
-        .find(|rule| rule.terms.iter().any(|term| lower.contains(term)))
-        .map(|rule| rule.category)
+        .filter_map(|rule| {
+            rule.terms
+                .iter()
+                .filter(|term| lower.contains(term.as_str()))
+                .map(|term| (term.len(), rule.category))
+                .max_by_key(|(len, _)| *len)
+        })
+        .max_by_key(|(len, _)| *len)
+        .map(|(_, category)| category)
 }
 
 pub fn extract_versions(paths: &[String]) -> Vec<String> {
@@ -21,8 +28,7 @@ pub fn extract_versions(paths: &[String]) -> Vec<String> {
                 let start = index;
                 index += 1;
                 let mut dot_count = 0;
-                while index < bytes.len()
-                    && (bytes[index].is_ascii_digit() || bytes[index] == b'.')
+                while index < bytes.len() && (bytes[index].is_ascii_digit() || bytes[index] == b'.')
                 {
                     if bytes[index] == b'.' {
                         dot_count += 1;

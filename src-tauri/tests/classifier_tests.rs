@@ -1,7 +1,21 @@
 use cyber_awards_lib::awards::generate_final_award;
 use cyber_awards_lib::classifier::{classify_path, extract_versions};
+use cyber_awards_lib::everything::SOFTWARE_RULES;
 use cyber_awards_lib::models::HonorCategory;
 use pretty_assertions::assert_eq;
+
+#[test]
+fn loads_software_rules_from_json_data_file() {
+    let rules = SOFTWARE_RULES
+        .iter()
+        .map(|rule| rule.id.as_str())
+        .collect::<Vec<_>>();
+
+    assert!(rules.contains(&"jetrover"));
+    assert!(rules.contains(&"lghub"));
+    assert!(rules.contains(&"modern-windows-apps"));
+    assert!(rules.contains(&"delivery-optimization-cache"));
+}
 
 #[test]
 fn classifies_common_windows_honor_paths() {
@@ -40,7 +54,11 @@ fn classifies_debug_report_large_candidates_as_honors() {
         r"D:\nvm\v22.14.0\node_modules\@openai\codex\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin\codex.exe",
     ];
     for path in developer_paths {
-        assert_eq!(classify_path(path), Some(HonorCategory::Developer), "{path}");
+        assert_eq!(
+            classify_path(path),
+            Some(HonorCategory::Developer),
+            "{path}"
+        );
     }
 
     let cache_paths = [
@@ -62,9 +80,15 @@ fn classifies_more_mystery_guests_from_latest_debug_report() {
         r"C:\Users\dell\.gradle\caches\8.14\transforms\arm64-v8a\libflutter.so",
         r"D:\flutter\bin\cache\artifacts\engine\windows-x64\flutter_windows.dll.pdb",
         r"E:\LLVM-18.1.8-win64.exe",
+        r"C:\ProgramData\LGHUB\cache\4692e1fc82ac21dbabd5e2c9ff3702a2a7e64ea4fecc8bc7077efba35e7f2f06",
+        r"C:\Program Files\WindowsApps\Microsoft.Paint_11.2603.251.0_x64__8wekyb3d8bbwe\PaintApp\mager.onnxe",
     ];
     for path in developer_paths {
-        assert_eq!(classify_path(path), Some(HonorCategory::Developer), "{path}");
+        assert_eq!(
+            classify_path(path),
+            Some(HonorCategory::Developer),
+            "{path}"
+        );
     }
 
     let messaging_paths = [
@@ -73,7 +97,11 @@ fn classifies_more_mystery_guests_from_latest_debug_report() {
         r"E:\Tencent Files\Tencent Files\3775516122\nt_qq\nt_db\nt_msg.db",
     ];
     for path in messaging_paths {
-        assert_eq!(classify_path(path), Some(HonorCategory::Messaging), "{path}");
+        assert_eq!(
+            classify_path(path),
+            Some(HonorCategory::Messaging),
+            "{path}"
+        );
     }
 
     let large_paths = [
@@ -89,6 +117,8 @@ fn classifies_more_mystery_guests_from_latest_debug_report() {
     let cache_paths = [
         r"E:\cpp_education\ACM\2025暑期集训-比赛\校内训练第二次\day3\summer-camp-2024-day3-data.zip",
         r"E:\QQ Downloads\day3.rar",
+        r"D:\DeliveryOptimization\Cache\4c09d563-848f-46cb-8a36-975e184fdb0c\content.bin",
+        r"C:\Users\dell\.codex\logs_2.sqlite",
     ];
     for path in cache_paths {
         assert_eq!(classify_path(path), Some(HonorCategory::Cache), "{path}");
@@ -127,5 +157,8 @@ fn final_award_prefers_full_stack_developer_easter_egg() {
 
     assert_eq!(award.title, "Windows 全栈模范居民");
     assert!(!award.title.contains('\u{1F3C6}'));
-    assert!(award.easter_egg.unwrap().contains("Node、Rust、Python、Go、Java、Docker、WSL"));
+    assert!(award
+        .easter_egg
+        .unwrap()
+        .contains("Node、Rust、Python、Go、Java、Docker、WSL"));
 }

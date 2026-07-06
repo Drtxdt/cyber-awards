@@ -1,0 +1,415 @@
+[
+  {
+    "id": "wechat",
+    "name": "微信",
+    "category": "messaging",
+    "terms": ["wechat.exe", "weixin"],
+    "jokes": ["聊天记录已达到考古价值。"]
+  },
+  {
+    "id": "qq",
+    "name": "QQ / TIM",
+    "category": "messaging",
+    "terms": ["qq.exe", "tim.exe", "tencent\\qq"],
+    "jokes": ["青春没有售价，QQ 空间仍在放假。"]
+  },
+  {
+    "id": "dingtalk",
+    "name": "钉钉",
+    "category": "messaging",
+    "terms": ["dingtalk"],
+    "jokes": ["工作群的回声，已经刻进硬盘年轮。"]
+  },
+  {
+    "id": "lark",
+    "name": "飞书",
+    "category": "messaging",
+    "terms": ["lark.exe", "feishu"],
+    "jokes": ["协作文档的风，吹到了每一个角落。"]
+  },
+  {
+    "id": "telegram",
+    "name": "Telegram",
+    "category": "messaging",
+    "terms": ["telegram.exe", "tdesktop"],
+    "jokes": ["纸飞机落地成了硬盘常驻代表。"]
+  },
+  {
+    "id": "qq-wechat-files",
+    "name": "聊天文件物流中心",
+    "category": "messaging",
+    "terms": ["\\qq downloads\\", "\\xwechat_files\\", "\\tencent files\\", "nt_msg.db"],
+    "jokes": ["文件传输助手可能已经成为民间物流枢纽。"]
+  },
+  {
+    "id": "chrome",
+    "name": "Chrome",
+    "category": "browser",
+    "terms": ["chrome.exe", "\\google\\chrome\\"],
+    "jokes": ["内存代表团表示还可以再开一个标签页。"]
+  },
+  {
+    "id": "edge",
+    "name": "Microsoft Edge",
+    "category": "browser",
+    "terms": ["msedge.exe", "\\microsoft\\edge\\"],
+    "jokes": ["默认浏览器也想拥有姓名。"]
+  },
+  {
+    "id": "firefox",
+    "name": "Firefox",
+    "category": "browser",
+    "terms": ["firefox.exe", "\\mozilla firefox\\"],
+    "jokes": ["狐狸没有迟到，只是在走自己的路线。"]
+  },
+  {
+    "id": "vscode",
+    "name": "VS Code",
+    "category": "electron",
+    "terms": ["code.exe", "\\microsoft vs code\\", "\\vscode\\"],
+    "jokes": ["插件多到可以单独开一个小区。"]
+  },
+  {
+    "id": "cursor",
+    "name": "Cursor",
+    "category": "electron",
+    "terms": ["cursor.exe", "\\cursor\\"],
+    "jokes": ["AI 助手坐在编辑器里当副驾驶。"]
+  },
+  {
+    "id": "discord",
+    "name": "Discord",
+    "category": "electron",
+    "terms": ["discord.exe", "\\discord\\"],
+    "jokes": ["语音频道里传来 Chromium 的掌声。"]
+  },
+  {
+    "id": "obsidian",
+    "name": "Obsidian",
+    "category": "electron",
+    "terms": ["obsidian.exe", "\\obsidian\\"],
+    "jokes": ["知识图谱已经开始自我繁殖。"]
+  },
+  {
+    "id": "postman",
+    "name": "Postman",
+    "category": "electron",
+    "terms": ["postman.exe", "\\postman\\"],
+    "jokes": ["接口请求列队进入颁奖现场。"]
+  },
+  {
+    "id": "notion",
+    "name": "Notion",
+    "category": "electron",
+    "terms": ["notion.exe", "\\notion\\"],
+    "jokes": ["页面套页面，最后套住了硬盘。"]
+  },
+  {
+    "id": "typora",
+    "name": "Typora",
+    "category": "electron",
+    "terms": ["typora.exe", "\\typora\\"],
+    "jokes": ["Markdown 代表穿着预览模式上台。"]
+  },
+  {
+    "id": "wechat-devtools",
+    "name": "微信开发者工具",
+    "category": "electron",
+    "terms": ["微信开发者工具", "wechatdevtools", "\\wechatwebdevtools\\"],
+    "jokes": ["小程序工地的安全帽还没摘。"]
+  },
+  {
+    "id": "slack",
+    "name": "Slack",
+    "category": "electron",
+    "terms": ["slack.exe", "\\slack\\"],
+    "jokes": ["频道很多，静音按钮更忙。"]
+  },
+  {
+    "id": "teams",
+    "name": "Teams",
+    "category": "electron",
+    "terms": ["teams.exe", "\\microsoft teams\\"],
+    "jokes": ["会议纪要表示自己也想领奖。"]
+  },
+  {
+    "id": "figma",
+    "name": "Figma",
+    "category": "electron",
+    "terms": ["figma.exe", "\\figma\\"],
+    "jokes": ["设计稿从云端一路走到本地红毯。"]
+  },
+  {
+    "id": "bitwarden",
+    "name": "Bitwarden",
+    "category": "electron",
+    "terms": ["bitwarden.exe", "\\bitwarden\\"],
+    "jokes": ["密码管家严肃表示奖杯也要加密保存。"]
+  },
+  {
+    "id": "onepassword",
+    "name": "1Password",
+    "category": "electron",
+    "terms": ["1password.exe", "\\1password\\"],
+    "jokes": ["一个密码不够，干脆带来一整套钥匙串。"]
+  },
+  {
+    "id": "node",
+    "name": "Node.js",
+    "category": "developer",
+    "terms": ["node.exe", "\\nodejs\\", "\\nvm\\", "node_modules"],
+    "jokes": ["node_modules 的体积已经具备地质年代感。"]
+  },
+  {
+    "id": "rust",
+    "name": "Rust",
+    "category": "developer",
+    "terms": ["cargo.exe", "rustc.exe", "\\.cargo\\", "\\target\\debug\\", "\\target\\release\\"],
+    "jokes": ["借用检查器没来，但 target 目录替它到了。"]
+  },
+  {
+    "id": "go",
+    "name": "Go",
+    "category": "developer",
+    "terms": ["go.exe", "\\gopath\\", "\\pkg\\mod\\golang.org\\toolchain"],
+    "jokes": ["Gopher 代表团把 mod cache 摆成了方阵。"]
+  },
+  {
+    "id": "python",
+    "name": "Python",
+    "category": "developer",
+    "terms": ["python.exe", "\\python", "\\pyenv\\", "\\site-packages\\"],
+    "jokes": ["虚拟环境们互相假装不认识。"]
+  },
+  {
+    "id": "docker",
+    "name": "Docker",
+    "category": "developer",
+    "terms": ["docker.exe", "docker_data.vhdx", "\\docker-wsl\\", "\\dockerdesktopwsl\\"],
+    "jokes": ["容器说自己很轻，磁盘听完沉默了。"]
+  },
+  {
+    "id": "wsl",
+    "name": "WSL",
+    "category": "developer",
+    "terms": ["\\wsl\\", "ext4.vhdx", "\\windowsapps\\canonical"],
+    "jokes": ["Linux 分会场在 Windows 地下室开幕。"]
+  },
+  {
+    "id": "virtual-machines",
+    "name": "虚拟机博物馆",
+    "category": "developer",
+    "terms": ["\\virtual machines\\", ".vmdk", ".vdi"],
+    "jokes": ["一台电脑里住着好几台电脑，物业费另算。"]
+  },
+  {
+    "id": "ai-toolkit",
+    "name": "AI 工具箱",
+    "category": "developer",
+    "terms": ["whisper.cpp", "rknn-toolkit", "libtorch_cuda.so", "ggml-", "\\torch\\lib\\"],
+    "jokes": ["模型文件排队入场，显卡在后台深呼吸。"]
+  },
+  {
+    "id": "raspberry-pi",
+    "name": "树莓派后勤处",
+    "category": "developer",
+    "terms": ["raspberry pi", "rpi-imager", "lastdownload.cache"],
+    "jokes": ["小板子没到场，镜像缓存先来占座。"]
+  },
+  {
+    "id": "unity",
+    "name": "Unity 工程车间",
+    "category": "developer",
+    "terms": ["\\unity\\", "com.unity.", "\\editor\\data\\resources\\packagemanager\\"],
+    "jokes": ["游戏引擎把包管理器开成了仓储中心。"]
+  },
+  {
+    "id": "codex",
+    "name": "Codex 自动化同事",
+    "category": "developer",
+    "terms": ["\\@openai\\codex\\", "codex.exe", "\\openai\\codex"],
+    "jokes": ["自动化同事表示自己也应该算工龄。"]
+  },
+  {
+    "id": "jetrover",
+    "name": "JetRover 机器人代表团",
+    "category": "developer",
+    "terms": ["jetrover", "orin_"],
+    "jokes": ["机器人还没上路，分卷压缩包已经先把赛道占满。"]
+  },
+  {
+    "id": "lceda",
+    "name": "立创 EDA 电子车间",
+    "category": "developer",
+    "terms": ["lceda", "easyeda", "lceda-std.elib"],
+    "jokes": ["电路图库穿着元器件编号来领奖。"]
+  },
+  {
+    "id": "flutter-android",
+    "name": "Flutter 与 Android 施工队",
+    "category": "developer",
+    "terms": ["\\flutter\\", "libflutter.so", "flutter_windows.dll.pdb", "\\.gradle\\caches\\"],
+    "jokes": ["跨端施工队从 arm64 到 Windows 全员打卡。"]
+  },
+  {
+    "id": "llvm",
+    "name": "LLVM 编译器重工业",
+    "category": "developer",
+    "terms": ["llvm-", "\\llvm\\", "clang.exe"],
+    "jokes": ["编译器工具链进场时，门口安检先扩容。"]
+  },
+  {
+    "id": "git",
+    "name": "Git 历史档案馆",
+    "category": "developer",
+    "terms": ["git.exe", "\\.git\\objects\\", "\\.git\\logs\\"],
+    "jokes": ["提交历史不一定清白，但对象库一定很扎实。"]
+  },
+  {
+    "id": "java",
+    "name": "Java",
+    "category": "developer",
+    "terms": ["java.exe", "javac.exe", "\\jdk", "\\jre", "\\m2\\repository\\"],
+    "jokes": ["JDK 带着 Maven 仓库坐满了一排。"]
+  },
+  {
+    "id": "lghub",
+    "name": "罗技外设指挥部",
+    "category": "developer",
+    "terms": ["lghub", "\\programdata\\lghub\\", "\\program files\\lghub\\"],
+    "jokes": ["键鼠外设部队已经把灯效排练成开幕式。"]
+  },
+  {
+    "id": "modern-windows-apps",
+    "name": "Windows 现代应用礼宾处",
+    "category": "developer",
+    "terms": ["\\windowsapps\\microsoft.paint_", "\\windowsapps\\microsoft.windows.photos_", "mager.onnxe"],
+    "jokes": ["系统应用代表团穿着 UWP 礼服入场。"]
+  },
+  {
+    "id": "npm-cache",
+    "name": "npm 缓存货仓",
+    "category": "cache",
+    "terms": ["\\npm-cache\\", "\\_cacache\\", "\\npm\\_cacache\\"],
+    "jokes": ["包管理器的零食柜已经堆到天花板。"]
+  },
+  {
+    "id": "pnpm-store",
+    "name": "pnpm 硬链接仓库",
+    "category": "cache",
+    "terms": ["\\pnpm\\store\\", "\\pnpm-store\\"],
+    "jokes": ["硬链接代表团拒绝重复劳动，但不拒绝占场面。"]
+  },
+  {
+    "id": "cargo-registry",
+    "name": "Cargo 注册表粮仓",
+    "category": "cache",
+    "terms": ["\\.cargo\\registry\\", "\\cargo\\registry\\"],
+    "jokes": ["crate 们按字母顺序排队领取纪念章。"]
+  },
+  {
+    "id": "pip-cache",
+    "name": "pip 缓存点心盒",
+    "category": "cache",
+    "terms": ["\\pip\\cache\\", "\\pip\\http-v2\\"],
+    "jokes": ["轮子太多，颁奖台临时加固。"]
+  },
+  {
+    "id": "conda-pkgs",
+    "name": "Conda 包菜市场",
+    "category": "cache",
+    "terms": ["\\conda\\pkgs\\", "\\anaconda3\\pkgs\\", "\\miniconda3\\pkgs\\"],
+    "jokes": ["环境没配好之前，包先囤好了。"]
+  },
+  {
+    "id": "jetbrains-patches",
+    "name": "JetBrains 更新补丁站",
+    "category": "cache",
+    "terms": ["\\jetbrains\\", "\\patch-update\\", "patch.jar"],
+    "jokes": ["IDE 更新补丁把临时目录当成长期宿舍。"]
+  },
+  {
+    "id": "tauri-build-cache",
+    "name": "Tauri 构建遗址",
+    "category": "cache",
+    "terms": ["\\src-tauri\\target\\", "\\target\\debug\\", "\\target\\release\\"],
+    "jokes": ["构建产物说：我只是临时文件，但住得很安稳。"]
+  },
+  {
+    "id": "git-pack-cache",
+    "name": "Git Pack 压缩档案室",
+    "category": "cache",
+    "terms": ["\\.git\\objects\\pack\\", ".pack"],
+    "jokes": ["对象库把历史压成一块砖，重量很诚实。"]
+  },
+  {
+    "id": "baidu-netdisk-update",
+    "name": "网盘更新粮草队",
+    "category": "cache",
+    "terms": ["\\baidunetdisk\\autoupdate\\", "fullpackage.cab"],
+    "jokes": ["更新包还没安装，先把仪仗队排好了。"]
+  },
+  {
+    "id": "archive-warehouse",
+    "name": "比赛资料压缩包仓库",
+    "category": "cache",
+    "terms": ["summer-camp-2024-day3-data.zip", "\\acm\\2025暑期集训-比赛\\", "\\qq downloads\\day3.rar"],
+    "jokes": ["压缩包说自己是资料，体型说它是嘉宾。"]
+  },
+  {
+    "id": "delivery-optimization-cache",
+    "name": "传递优化快递站",
+    "category": "cache",
+    "terms": ["\\deliveryoptimization\\cache\\", "content.bin"],
+    "jokes": ["系统快递站忙着分拣包裹，奖状先放门卫室。"]
+  },
+  {
+    "id": "codex-logs",
+    "name": "Codex 日志台账",
+    "category": "cache",
+    "terms": ["\\.codex\\logs", "logs_2.sqlite"],
+    "jokes": ["自动化同事连流水账都写得像年终总结。"]
+  },
+  {
+    "id": "steam",
+    "name": "Steam",
+    "category": "game",
+    "terms": ["steam.exe", "\\steamapps\\"],
+    "jokes": ["游戏库的愿望单还在膨胀。"]
+  },
+  {
+    "id": "epic",
+    "name": "Epic Games",
+    "category": "game",
+    "terms": ["epicgameslauncher.exe", "\\epic games\\"],
+    "jokes": ["免费游戏领了很多，启动次数另算。"]
+  },
+  {
+    "id": "course-materials",
+    "name": "课程资料山脉",
+    "category": "large",
+    "terms": ["\\大学文件\\", "\\cpp_education\\", "\\2025暑期集训-比赛\\", "\\2026计算机系统cs\\"],
+    "jokes": ["知识以文件夹形式出现，体积以山脉形式表达。"]
+  },
+  {
+    "id": "ebook-archive",
+    "name": "电子书藏经阁",
+    "category": "large",
+    "terms": ["\\ebook\\", "z-library", "图灵进阶系列"],
+    "jokes": ["书架已经数字化，承重问题交给硬盘。"]
+  },
+  {
+    "id": "recording-studio",
+    "name": "屏幕录制放映厅",
+    "category": "large",
+    "terms": ["\\屏幕录制\\", "作品演示视频", "\\videos\\屏幕录制\\"],
+    "jokes": ["每一段录屏都像在申请最佳纪录片。"]
+  },
+  {
+    "id": "project-showcase",
+    "name": "项目路演素材厅",
+    "category": "large",
+    "terms": ["智农云盾", "ai病虫害识别", "作品演示视频"],
+    "jokes": ["项目材料不止会答辩，还会在磁盘里扩建会场。"]
+  }
+]

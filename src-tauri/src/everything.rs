@@ -7,406 +7,23 @@ use crate::models::{
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::c_void;
 use std::path::PathBuf;
+use std::sync::LazyLock;
 use thiserror::Error;
 use time::OffsetDateTime;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, serde::Deserialize)]
 pub struct SoftwareRule {
-    pub id: &'static str,
-    pub name: &'static str,
+    pub id: String,
+    pub name: String,
     pub category: HonorCategory,
-    pub terms: &'static [&'static str],
-    pub jokes: &'static [&'static str],
+    pub terms: Vec<String>,
+    pub jokes: Vec<String>,
 }
 
-pub const SOFTWARE_RULES: &[SoftwareRule] = &[
-    SoftwareRule {
-        id: "wechat",
-        name: "微信",
-        category: HonorCategory::Messaging,
-        terms: &["wechat.exe", "weixin"],
-        jokes: &["聊天记录已达到考古价值。"],
-    },
-    SoftwareRule {
-        id: "qq",
-        name: "QQ / TIM",
-        category: HonorCategory::Messaging,
-        terms: &["qq.exe", "tim.exe", "tencent\\qq"],
-        jokes: &["青春没有售价，QQ 空间仍在放假。"],
-    },
-    SoftwareRule {
-        id: "dingtalk",
-        name: "钉钉",
-        category: HonorCategory::Messaging,
-        terms: &["dingtalk.exe"],
-        jokes: &["组织架构向您发来贺电。"],
-    },
-    SoftwareRule {
-        id: "lark",
-        name: "飞书",
-        category: HonorCategory::Messaging,
-        terms: &["lark.exe", "feishu.exe"],
-        jokes: &["协作文档已经准备好为您鼓掌。"],
-    },
-    SoftwareRule {
-        id: "telegram",
-        name: "Telegram",
-        category: HonorCategory::Messaging,
-        terms: &["telegram.exe"],
-        jokes: &["全球消息网络授予您在线居民称号。"],
-    },
-    SoftwareRule {
-        id: "chrome",
-        name: "Chrome",
-        category: HonorCategory::Browser,
-        terms: &["chrome.exe", "google\\chrome"],
-        jokes: &["Chrome 在您的电脑已经完成殖民。"],
-    },
-    SoftwareRule {
-        id: "edge",
-        name: "Edge",
-        category: HonorCategory::Browser,
-        terms: &["msedge.exe", "microsoft\\edge"],
-        jokes: &["系统自带选手也参加了颁奖典礼。"],
-    },
-    SoftwareRule {
-        id: "firefox",
-        name: "Firefox",
-        category: HonorCategory::Browser,
-        terms: &["firefox.exe", "mozilla firefox"],
-        jokes: &["古典浏览器精神仍在燃烧。"],
-    },
-    SoftwareRule {
-        id: "vscode",
-        name: "VSCode",
-        category: HonorCategory::Electron,
-        terms: &["code.exe", "microsoft vs code"],
-        jokes: &["浏览器，也是 IDE。"],
-    },
-    SoftwareRule {
-        id: "cursor",
-        name: "Cursor",
-        category: HonorCategory::Electron,
-        terms: &["cursor.exe"],
-        jokes: &["AI 工位已在您的电脑登记入住。"],
-    },
-    SoftwareRule {
-        id: "discord",
-        name: "Discord",
-        category: HonorCategory::Electron,
-        terms: &["discord.exe"],
-        jokes: &["语音频道宣布您获得在线勋章。"],
-    },
-    SoftwareRule {
-        id: "obsidian",
-        name: "Obsidian",
-        category: HonorCategory::Electron,
-        terms: &["obsidian.exe"],
-        jokes: &["第二大脑已为第一大脑热烈鼓掌。"],
-    },
-    SoftwareRule {
-        id: "postman",
-        name: "Postman",
-        category: HonorCategory::Electron,
-        terms: &["postman.exe"],
-        jokes: &["接口宇宙向您投递了一封感谢信。"],
-    },
-    SoftwareRule {
-        id: "notion",
-        name: "Notion",
-        category: HonorCategory::Electron,
-        terms: &["notion.exe", "\\notion\\resources\\app.asar"],
-        jokes: &["知识库主席台已经摆好奖状。"],
-    },
-    SoftwareRule {
-        id: "typora",
-        name: "Typora",
-        category: HonorCategory::Electron,
-        terms: &["typora.exe", "\\typora\\resources\\app.asar"],
-        jokes: &["Markdown 红毯正式铺开。"],
-    },
-    SoftwareRule {
-        id: "wechat-devtools",
-        name: "微信开发者工具",
-        category: HonorCategory::Electron,
-        terms: &["wechatdevtools.exe", "微信开发者工具", "weappide"],
-        jokes: &["小程序评审团宣布您通过初审。"],
-    },
-    SoftwareRule {
-        id: "slack",
-        name: "Slack",
-        category: HonorCategory::Electron,
-        terms: &["slack.exe", "\\slack\\resources\\app.asar"],
-        jokes: &["频道掌声已发送到全员。"],
-    },
-    SoftwareRule {
-        id: "teams",
-        name: "Teams",
-        category: HonorCategory::Electron,
-        terms: &["teams.exe", "msteams.exe", "\\teams\\current"],
-        jokes: &["会议室正在为您自动鼓掌。"],
-    },
-    SoftwareRule {
-        id: "figma",
-        name: "Figma",
-        category: HonorCategory::Electron,
-        terms: &["figma.exe", "\\figma\\resources\\app.asar"],
-        jokes: &["设计稿代表团申请上台领奖。"],
-    },
-    SoftwareRule {
-        id: "bitwarden",
-        name: "Bitwarden",
-        category: HonorCategory::Electron,
-        terms: &["bitwarden.exe", "\\bitwarden\\resources\\app.asar"],
-        jokes: &["密码保管处向您递交锦旗。"],
-    },
-    SoftwareRule {
-        id: "onepassword",
-        name: "1Password",
-        category: HonorCategory::Electron,
-        terms: &["1password.exe", "\\1password\\resources\\app.asar"],
-        jokes: &["保险柜代表团保持低调入场。"],
-    },
-    SoftwareRule {
-        id: "node",
-        name: "Node.js",
-        category: HonorCategory::Developer,
-        terms: &["node.exe", "nodejs", "node-v"],
-        jokes: &["恭喜您成为 node_modules 一级供应商。"],
-    },
-    SoftwareRule {
-        id: "rust",
-        name: "Rust / Cargo",
-        category: HonorCategory::Developer,
-        terms: &["rustc.exe", "cargo.exe", ".cargo"],
-        jokes: &["恭喜获得《编译器战略合作伙伴》。"],
-    },
-    SoftwareRule {
-        id: "go",
-        name: "Go",
-        category: HonorCategory::Developer,
-        terms: &["go.exe", "\\go\\bin"],
-        jokes: &["协程方阵已经开始排队入场。"],
-    },
-    SoftwareRule {
-        id: "python",
-        name: "Python",
-        category: HonorCategory::Developer,
-        terms: &["python.exe", "conda.exe", "miniforge", "anaconda"],
-        jokes: &["环境数量具有科研展示价值。"],
-    },
-    SoftwareRule {
-        id: "docker",
-        name: "Docker",
-        category: HonorCategory::Developer,
-        terms: &["docker.exe", "docker desktop", "docker_data.vhdx", "\\docker-wsl\\"],
-        jokes: &["您的电脑里可能已经住着几台 Ubuntu。"],
-    },
-    SoftwareRule {
-        id: "wsl",
-        name: "WSL",
-        category: HonorCategory::Developer,
-        terms: &["wsl.exe", "ubuntu.exe", "debian.exe", "\\wsl\\", "ext4.vhdx", "\\windowsapps\\canonicalgrouplimited"],
-        jokes: &["Windows 与 Linux 在此握手言欢。"],
-    },
-    SoftwareRule {
-        id: "virtual-machines",
-        name: "虚拟机联合代表队",
-        category: HonorCategory::Developer,
-        terms: &["\\virtual machines\\", ".vmdk", ".vmem", "vmware\\installercache"],
-        jokes: &["一台电脑开大会，里面还坐着好几台电脑。"],
-    },
-    SoftwareRule {
-        id: "ai-toolkit",
-        name: "AI 炼丹炉",
-        category: HonorCategory::Developer,
-        terms: &[
-            "ggml-",
-            "whisper.cpp",
-            "rknn-toolkit",
-            "libtorch",
-            "torch_cuda",
-            "torch\\lib",
-            "tensorflow\\python\\_pywrap",
-        ],
-        jokes: &["显卡还没上台，CUDA 先把红毯铺满了。"],
-    },
-    SoftwareRule {
-        id: "raspberry-pi",
-        name: "树莓派外派办事处",
-        category: HonorCategory::Developer,
-        terms: &["raspberry pi imager", "raspberry pi\\imager", "lastdownload.cache"],
-        jokes: &["小板子尚未到场，镜像先占了座。"],
-    },
-    SoftwareRule {
-        id: "unity",
-        name: "Unity 片场",
-        category: HonorCategory::Developer,
-        terms: &["\\unity\\editor\\", "\\locallow\\unity\\", "com.unity."],
-        jokes: &["游戏引擎表示：我只是路过，顺便搭了个摄影棚。"],
-    },
-    SoftwareRule {
-        id: "codex",
-        name: "Codex 打工席",
-        category: HonorCategory::Developer,
-        terms: &["codex.exe", "openai.chatgpt", "@openai\\codex", "openai.codex"],
-        jokes: &["自动化同事已入职，并自带工牌。"],
-    },
-    SoftwareRule {
-        id: "jetrover",
-        name: "JetRover 机器人资料团",
-        category: HonorCategory::Developer,
-        terms: &["jetrover_orin", "jetrover", "\\pi\\"],
-        jokes: &["机器人代表团打包成八节车厢，正在隆重进站。"],
-    },
-    SoftwareRule {
-        id: "lceda",
-        name: "立创 EDA 资料库",
-        category: HonorCategory::Developer,
-        terms: &["lceda-pro", ".elib"],
-        jokes: &["电路图还没亮灯，元件库先坐满了主席台。"],
-    },
-    SoftwareRule {
-        id: "flutter-android",
-        name: "Flutter / Android 构建团",
-        category: HonorCategory::Developer,
-        terms: &["\\.gradle\\caches", "libflutter.so", "flutter_windows.dll.pdb", "\\flutter\\bin\\cache"],
-        jokes: &["移动端施工队扛着 arm64 横幅入场。"],
-    },
-    SoftwareRule {
-        id: "llvm",
-        name: "LLVM 编译器拜年团",
-        category: HonorCategory::Developer,
-        terms: &["llvm-", "\\llvm\\", "clang.exe"],
-        jokes: &["编译器界代表送来一副对联：左边优化，右边链接。"],
-    },
-    SoftwareRule {
-        id: "git",
-        name: "Git",
-        category: HonorCategory::Developer,
-        terms: &["git.exe", "\\git\\cmd"],
-        jokes: &["版本历史为您献上鲜花。"],
-    },
-    SoftwareRule {
-        id: "java",
-        name: "Java / Gradle / Maven",
-        category: HonorCategory::Developer,
-        terms: &["java.exe", "mvn.cmd", "gradle.bat"],
-        jokes: &["企业级掌声正在热启动。"],
-    },
-    SoftwareRule {
-        id: "steam",
-        name: "Steam",
-        category: HonorCategory::Game,
-        terms: &["steam.exe", "steamapps"],
-        jokes: &["游戏库代表团向您致意。"],
-    },
-    SoftwareRule {
-        id: "epic",
-        name: "Epic Games",
-        category: HonorCategory::Game,
-        terms: &["epicgameslauncher.exe"],
-        jokes: &["免费游戏收藏夹正在闪闪发光。"],
-    },
-    SoftwareRule {
-        id: "npm-cache",
-        name: "npm cache",
-        category: HonorCategory::Cache,
-        terms: &["\\npm-cache", "\\_cacache"],
-        jokes: &["缓存同学荣获幕后贡献奖。"],
-    },
-    SoftwareRule {
-        id: "pnpm-store",
-        name: "pnpm store",
-        category: HonorCategory::Cache,
-        terms: &["\\pnpm\\store", "pnpm-store"],
-        jokes: &["硬链接艺术馆正式开馆。"],
-    },
-    SoftwareRule {
-        id: "cargo-registry",
-        name: "Cargo Registry",
-        category: HonorCategory::Cache,
-        terms: &["\\.cargo\\registry"],
-        jokes: &["crate 仓库管理员向您敬礼。"],
-    },
-    SoftwareRule {
-        id: "pip-cache",
-        name: "pip cache",
-        category: HonorCategory::Cache,
-        terms: &["\\pip\\cache"],
-        jokes: &["小轮子们排队领取纪念章。"],
-    },
-    SoftwareRule {
-        id: "conda-pkgs",
-        name: "Conda pkgs",
-        category: HonorCategory::Cache,
-        terms: &["\\conda\\pkgs", "\\anaconda3\\pkgs", "\\miniforge3\\pkgs"],
-        jokes: &["科学计算后勤部获得优秀组织奖。"],
-    },
-    SoftwareRule {
-        id: "jetbrains-patches",
-        name: "JetBrains 更新礼盒",
-        category: HonorCategory::Cache,
-        terms: &["\\jetbrains\\", "\\patch-update\\patch-"],
-        jokes: &["IDE 豪华补丁包，像俄罗斯套娃一样排队进场。"],
-    },
-    SoftwareRule {
-        id: "tauri-build-cache",
-        name: "Tauri / Rust 构建勋章",
-        category: HonorCategory::Cache,
-        terms: &["\\src-tauri\\target\\debug\\", "_lib.lib", "libnovelflow", "liblightmark", ".rlib"],
-        jokes: &["编译器敲过的锣，都会留下金色回声。"],
-    },
-    SoftwareRule {
-        id: "git-pack-cache",
-        name: "Git 压缩史书",
-        category: HonorCategory::Cache,
-        terms: &["\\.git\\objects\\pack\\pack-"],
-        jokes: &["版本历史浓缩成砖，知识密度疑似超标。"],
-    },
-    SoftwareRule {
-        id: "baidu-netdisk-update",
-        name: "网盘更新接待处",
-        category: HonorCategory::Cache,
-        terms: &["\\baidu\\baidunetdisk\\autoupdate", "baidunetdisk\\autoupdate", "fullpackage_"],
-        jokes: &["下载管家举着号码牌：下一位升级包请上台。"],
-    },
-    SoftwareRule {
-        id: "archive-warehouse",
-        name: "压缩包仓储中心",
-        category: HonorCategory::Cache,
-        terms: &["summer-camp-2024", "day2.rar", "day3.rar", ".part01", ".part02", ".part03", ".part04", ".part05", ".part06", ".part07", ".part08"],
-        jokes: &["压缩包们排成方阵，解压口号响彻会场。"],
-    },
-    SoftwareRule {
-        id: "qq-wechat-files",
-        name: "QQ / 微信文件传送门",
-        category: HonorCategory::Messaging,
-        terms: &["\\qq downloads\\", "\\xwechat_files\\", "\\tencent files\\", "nt_msg.db"],
-        jokes: &["文件传输助手可能已经成为民间物流枢纽。"],
-    },
-    SoftwareRule {
-        id: "course-materials",
-        name: "课程资料巨著馆",
-        category: HonorCategory::Large,
-        terms: &["\\大学文件\\", "计算机系统cs", "\\讨论一\\", "\\讨论三\\", "\\cpp_education\\", "暑期集训"],
-        jokes: &["知识点按吨入库，期末复习部发来锦旗。"],
-    },
-    SoftwareRule {
-        id: "ebook-archive",
-        name: "电子书考古馆",
-        category: HonorCategory::Large,
-        terms: &["\\ebook\\", "z-library", "python3网络爬虫开发实战", "深入理解计算机系统"],
-        jokes: &["知识密度可压弯书架，PDF 仍然坚持上岗。"],
-    },
-    SoftwareRule {
-        id: "recording-studio",
-        name: "录屏素材放映厅",
-        category: HonorCategory::Large,
-        terms: &["\\屏幕录制\\", "作品演示视频", "fixed_color.mp4", "fixed.mp4"],
-        jokes: &["放映厅灯光已暗，演示视频准备领奖。"],
-    },
-];
+pub static SOFTWARE_RULES: LazyLock<Vec<SoftwareRule>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../rules/software_rules.json"))
+        .expect("software_rules.json must be valid")
+});
 
 #[derive(Debug, Error)]
 pub enum EverythingError {
@@ -463,7 +80,7 @@ pub fn collect_honor_report() -> Result<HonorReport, EverythingError> {
 
     let mut categories: BTreeMap<HonorCategory, Vec<HonorItem>> = BTreeMap::new();
     let mut all_paths = Vec::new();
-    for rule in SOFTWARE_RULES {
+    for rule in SOFTWARE_RULES.iter() {
         let search = rule
             .terms
             .iter()
@@ -485,7 +102,11 @@ pub fn collect_honor_report() -> Result<HonorReport, EverythingError> {
             name: rule.name.to_string(),
             category: rule.category,
             count: results.len(),
-            paths_sample: results.iter().take(5).map(|item| item.path.clone()).collect(),
+            paths_sample: results
+                .iter()
+                .take(5)
+                .map(|item| item.path.clone())
+                .collect(),
             size_bytes: (total_size > 0).then_some(total_size),
             jokes: rule.jokes.iter().map(|joke| joke.to_string()).collect(),
         };
@@ -540,8 +161,24 @@ pub fn collect_honor_report() -> Result<HonorReport, EverythingError> {
         ),
         full_stack_score: full_stack_score(&categories, node_versions, python_environments),
     };
-    let spotlight_metrics = build_electron_spotlight_metrics(&totals, largest_electron_size);
-    let full_stack_suite = has_rules(&categories, &["node", "rust", "go", "python", "docker", "wsl", "git", "java"]);
+    let electron_total_size = category_total_size(&categories, HonorCategory::Electron);
+    let cache_total_size = category_total_size(&categories, HonorCategory::Cache);
+    let large_total_size = total_item_size(&top_large_items);
+    let report_total_size = total_categories_size(&categories).saturating_add(large_total_size);
+    let spotlight_metrics = build_electron_spotlight_metrics(
+        &totals,
+        largest_electron_size,
+        nonzero_size(electron_total_size),
+        nonzero_size(cache_total_size),
+        nonzero_size(large_total_size),
+        nonzero_size(report_total_size),
+    );
+    let full_stack_suite = has_rules(
+        &categories,
+        &[
+            "node", "rust", "go", "python", "docker", "wsl", "git", "java",
+        ],
+    );
     let award = generate_final_award(
         totals.developer_tools,
         totals.electron_apps,
@@ -595,7 +232,10 @@ pub fn debug_report_file_name(generated_at: &str) -> String {
     format!("cyber-awards-debug-{safe}.json")
 }
 
-pub fn build_debug_report(report: HonorReport, raw_large_candidates: Vec<RawDebugItem>) -> DebugReport {
+pub fn build_debug_report(
+    report: HonorReport,
+    raw_large_candidates: Vec<RawDebugItem>,
+) -> DebugReport {
     let unknown_large_candidates = raw_large_candidates
         .iter()
         .filter(|item| item.matched_category.is_none())
@@ -655,16 +295,60 @@ pub fn count_portable_electron_candidates(roots: &[String]) -> usize {
         .count()
 }
 
+pub fn electron_display_name_from_root(root: &str) -> String {
+    let lower = root.to_ascii_lowercase();
+    for (needle, name) in [
+        ("notion", "Notion"),
+        ("typora", "Typora"),
+        ("figma", "Figma"),
+        ("microsoft vs code", "VS Code"),
+        ("visual studio code", "VS Code"),
+        ("cursor", "Cursor"),
+        ("discord", "Discord"),
+        ("obsidian", "Obsidian"),
+        ("postman", "Postman"),
+        ("slack", "Slack"),
+        ("microsoft teams", "Teams"),
+        ("teams", "Teams"),
+        ("wechatdevtools", "微信开发者工具"),
+        ("wechatwebdevtools", "微信开发者工具"),
+        ("微信开发者工具", "微信开发者工具"),
+        ("bitwarden", "Bitwarden"),
+        ("1password", "1Password"),
+    ] {
+        if lower.contains(needle) {
+            return name.to_string();
+        }
+    }
+
+    root.rsplit(['\\', '/'])
+        .find(|segment| electron_name_segment_is_app_like(segment))
+        .unwrap_or("Electron 荣誉候选")
+        .to_string()
+}
+
 pub fn build_electron_spotlight_metrics(
     totals: &HonorTotals,
     largest_electron_size: Option<u64>,
+    electron_total_size: Option<u64>,
+    cache_total_size: Option<u64>,
+    large_total_size: Option<u64>,
+    report_total_size: Option<u64>,
 ) -> Vec<SpotlightMetric> {
+    let cache_ratio = cache_total_size
+        .zip(report_total_size)
+        .filter(|(_, total)| *total > 0)
+        .map(|(cache, total)| ((cache as f64 / total as f64) * 100.0).floor() as usize);
+
     vec![
         SpotlightMetric {
             id: "electron-colonization".to_string(),
             title: "Chrome 内核殖民指数".to_string(),
             value: format!("{}%", totals.electron_colonization_index),
-            subtitle: format!("{} 位 Electron 嘉宾，{} 条结构线索", totals.electron_apps, totals.electron_evidence_files),
+            subtitle: format!(
+                "{} 位 Electron 嘉宾，{} 条结构线索",
+                totals.electron_apps, totals.electron_evidence_files
+            ),
             joke: "浏览器内核代表团已经铺开红毯。".to_string(),
         },
         SpotlightMetric {
@@ -685,15 +369,65 @@ pub fn build_electron_spotlight_metrics(
             id: "full-stack-score".to_string(),
             title: "开发环境齐全度".to_string(),
             value: format!("{}%", totals.full_stack_score),
-            subtitle: format!("开发环境 {} 套，Node {} 个版本，Python {} 个环境", totals.developer_tools, totals.node_versions, totals.python_environments),
+            subtitle: format!(
+                "开发环境 {} 套，Node {} 个版本，Python {} 个环境",
+                totals.developer_tools, totals.node_versions, totals.python_environments
+            ),
             joke: "这不是电脑，这是工程实践纪念馆。".to_string(),
         },
         SpotlightMetric {
             id: "largest-electron".to_string(),
             title: "最大 Electron 荣誉候选".to_string(),
-            value: largest_electron_size.map(format_bytes).unwrap_or_else(|| "待揭晓".to_string()),
+            value: largest_electron_size
+                .map(format_bytes)
+                .unwrap_or_else(|| "待揭晓".to_string()),
             subtitle: "只展示 Everything 索引元数据，不做任何处理".to_string(),
             joke: "体型不是问题，气场才是重点。".to_string(),
+        },
+        SpotlightMetric {
+            id: "electron-total-size".to_string(),
+            title: "Electron 家族占地面积".to_string(),
+            value: electron_total_size
+                .map(format_bytes)
+                .unwrap_or_else(|| "待统计".to_string()),
+            subtitle: "已识别 Electron 项目的合计体积".to_string(),
+            joke: "他们说自己只是应用，硬盘说这是住宅小区。".to_string(),
+        },
+        SpotlightMetric {
+            id: "cache-total-size".to_string(),
+            title: "缓存后勤总吨位".to_string(),
+            value: cache_total_size
+                .map(format_bytes)
+                .unwrap_or_else(|| "待统计".to_string()),
+            subtitle: "缓存类荣誉的合计体积".to_string(),
+            joke: "后勤部不站 C 位，但一卡车一卡车进场。".to_string(),
+        },
+        SpotlightMetric {
+            id: "large-total-size".to_string(),
+            title: "巨型嘉宾压轴吨位".to_string(),
+            value: large_total_size
+                .map(format_bytes)
+                .unwrap_or_else(|| "待统计".to_string()),
+            subtitle: "巨型荣誉展示区的合计体积".to_string(),
+            joke: "压轴嘉宾没有台词，只有压强。".to_string(),
+        },
+        SpotlightMetric {
+            id: "report-total-size".to_string(),
+            title: "荣誉总占地面积".to_string(),
+            value: report_total_size
+                .map(format_bytes)
+                .unwrap_or_else(|| "待统计".to_string()),
+            subtitle: "本次可统计荣誉项目体积合计".to_string(),
+            joke: "这不是扫描结果，这是磁盘春晚场馆规划图。".to_string(),
+        },
+        SpotlightMetric {
+            id: "cache-share".to_string(),
+            title: "缓存后勤占比".to_string(),
+            value: cache_ratio
+                .map(|ratio| format!("{ratio}%"))
+                .unwrap_or_else(|| "待统计".to_string()),
+            subtitle: "缓存体积占可统计荣誉总量".to_string(),
+            joke: "幕后人员太多，主持人开始怀疑谁才是主角。".to_string(),
         },
     ]
 }
@@ -714,7 +448,10 @@ fn append_electron_evidence_items(
     let mut evidence_items = Vec::new();
     for (index, root) in roots.iter().enumerate() {
         let lower_root = root.to_ascii_lowercase();
-        if existing.iter().any(|path| path.contains(&lower_root) || lower_root.contains(path)) {
+        if existing
+            .iter()
+            .any(|path| path.contains(&lower_root) || lower_root.contains(path))
+        {
             continue;
         }
         let related = evidence
@@ -727,7 +464,7 @@ fn append_electron_evidence_items(
             .fold(0_u64, u64::saturating_add);
         evidence_items.push(HonorItem {
             id: format!("electron-evidence-{}", index + 1),
-            name: root.rsplit(['\\', '/']).next().unwrap_or("Electron 荣誉候选").to_string(),
+            name: electron_display_name_from_root(root),
             category: HonorCategory::Electron,
             count: related.len().max(1),
             paths_sample: vec![root.clone()],
@@ -787,8 +524,38 @@ fn format_bytes(bytes: u64) -> String {
     }
 }
 
-fn count_category(categories: &BTreeMap<HonorCategory, Vec<HonorItem>>, category: HonorCategory) -> usize {
+fn count_category(
+    categories: &BTreeMap<HonorCategory, Vec<HonorItem>>,
+    category: HonorCategory,
+) -> usize {
     categories.get(&category).map_or(0, Vec::len)
+}
+
+fn total_categories_size(categories: &BTreeMap<HonorCategory, Vec<HonorItem>>) -> u64 {
+    categories
+        .values()
+        .map(|items| total_item_size(items))
+        .sum()
+}
+
+fn category_total_size(
+    categories: &BTreeMap<HonorCategory, Vec<HonorItem>>,
+    category: HonorCategory,
+) -> u64 {
+    categories
+        .get(&category)
+        .map_or(0, |items| total_item_size(items))
+}
+
+fn total_item_size(items: &[HonorItem]) -> u64 {
+    items
+        .iter()
+        .filter_map(|item| item.size_bytes)
+        .fold(0_u64, u64::saturating_add)
+}
+
+fn nonzero_size(bytes: u64) -> Option<u64> {
+    (bytes > 0).then_some(bytes)
 }
 
 fn has_rules(categories: &BTreeMap<HonorCategory, Vec<HonorItem>>, ids: &[&str]) -> bool {
@@ -798,6 +565,38 @@ fn has_rules(categories: &BTreeMap<HonorCategory, Vec<HonorItem>>, ids: &[&str])
         .map(|item| item.id.as_str())
         .collect::<BTreeSet<_>>();
     ids.iter().all(|id| existing.contains(id))
+}
+
+fn electron_name_segment_is_app_like(segment: &&str) -> bool {
+    let value = segment.trim();
+    if value.is_empty() {
+        return false;
+    }
+    let lower = value.to_ascii_lowercase();
+    if matches!(
+        lower.as_str(),
+        "app"
+            | "bin"
+            | "cef"
+            | "lib"
+            | "libs"
+            | "locales"
+            | "resources"
+            | "runtime"
+            | "x64"
+            | "x86"
+            | "win32"
+            | "windows"
+            | "current"
+    ) {
+        return false;
+    }
+    if lower.starts_with("app-") || lower.ends_with(".dll") || lower.ends_with(".exe") {
+        return false;
+    }
+    !lower
+        .chars()
+        .all(|ch| ch.is_ascii_digit() || matches!(ch, '.' | '-' | '_' | 'v'))
 }
 
 fn collect_large_items(client: &EverythingClient) -> Result<Vec<HonorItem>, EverythingError> {
@@ -824,7 +623,9 @@ fn collect_large_items(client: &EverythingClient) -> Result<Vec<HonorItem>, Ever
         .collect())
 }
 
-fn collect_raw_large_debug_items(client: &EverythingClient) -> Result<Vec<RawDebugItem>, EverythingError> {
+fn collect_raw_large_debug_items(
+    client: &EverythingClient,
+) -> Result<Vec<RawDebugItem>, EverythingError> {
     let mut results = client.query("size:>256mb", 200)?;
     results.sort_by_key(|item| std::cmp::Reverse(item.size_bytes.unwrap_or(0)));
     Ok(results
@@ -846,7 +647,15 @@ fn match_rule_for_path(path: &str) -> Option<&'static SoftwareRule> {
     let lower = path.to_ascii_lowercase();
     SOFTWARE_RULES
         .iter()
-        .find(|rule| rule.terms.iter().any(|term| lower.contains(term)))
+        .filter_map(|rule| {
+            rule.terms
+                .iter()
+                .filter(|term| lower.contains(term.as_str()))
+                .map(|term| (term.len(), rule))
+                .max_by_key(|(len, _)| *len)
+        })
+        .max_by_key(|(len, _)| *len)
+        .map(|(_, rule)| rule)
 }
 
 fn debug_export_dir() -> PathBuf {
@@ -854,7 +663,12 @@ fn debug_export_dir() -> PathBuf {
         .map(PathBuf::from)
         .map(|home| home.join("Downloads"))
         .filter(|path| path.is_dir())
-        .or_else(|| std::env::var_os("HOME").map(PathBuf::from).map(|home| home.join("Downloads")).filter(|path| path.is_dir()))
+        .or_else(|| {
+            std::env::var_os("HOME")
+                .map(PathBuf::from)
+                .map(|home| home.join("Downloads"))
+                .filter(|path| path.is_dir())
+        })
         .or_else(|| std::env::current_dir().ok())
         .unwrap_or_else(|| PathBuf::from("."))
 }
@@ -881,10 +695,10 @@ impl EverythingClient {
 
     fn is_ready(&self) -> Result<bool, EverythingError> {
         unsafe {
-            let is_db_loaded: libloading::Symbol<unsafe extern "system" fn() -> i32> =
-                self.library
-                    .get(b"Everything_IsDBLoaded\0")
-                    .map_err(|_| EverythingError::Unavailable)?;
+            let is_db_loaded: libloading::Symbol<unsafe extern "system" fn() -> i32> = self
+                .library
+                .get(b"Everything_IsDBLoaded\0")
+                .map_err(|_| EverythingError::Unavailable)?;
             Ok(is_db_loaded() != 0)
         }
     }
@@ -913,7 +727,9 @@ impl EverythingClient {
             set_max(max);
 
             if query(1) == 0 {
-                return Err(EverythingError::Query("Everything IPC 未返回结果".to_string()));
+                return Err(EverythingError::Query(
+                    "Everything IPC 未返回结果".to_string(),
+                ));
             }
 
             let count = get_num_results().min(max);
@@ -935,9 +751,12 @@ impl EverythingClient {
     }
 
     unsafe fn symbol<T>(&self, name: &[u8]) -> Result<libloading::Symbol<'_, T>, EverythingError> {
-        self.library
-            .get(name)
-            .map_err(|_| EverythingError::Query(format!("Everything SDK 缺少函数 {}", String::from_utf8_lossy(name))))
+        self.library.get(name).map_err(|_| {
+            EverythingError::Query(format!(
+                "Everything SDK 缺少函数 {}",
+                String::from_utf8_lossy(name)
+            ))
+        })
     }
 }
 
@@ -971,13 +790,35 @@ fn dll_candidates() -> Vec<PathBuf> {
     if let Ok(cwd) = std::env::current_dir() {
         candidates.push(cwd.join("Everything64.dll"));
         candidates.push(cwd.join("Everything32.dll"));
-        candidates.push(cwd.join("src-tauri").join("assets").join("Everything64.dll"));
-        candidates.push(cwd.join("src-tauri").join("assets").join("Everything32.dll"));
-        candidates.push(cwd.join("src-tauri").join("assets").join("dll").join("Everything64.dll"));
-        candidates.push(cwd.join("src-tauri").join("assets").join("dll").join("Everything32.dll"));
+        candidates.push(
+            cwd.join("src-tauri")
+                .join("assets")
+                .join("Everything64.dll"),
+        );
+        candidates.push(
+            cwd.join("src-tauri")
+                .join("assets")
+                .join("Everything32.dll"),
+        );
+        candidates.push(
+            cwd.join("src-tauri")
+                .join("assets")
+                .join("dll")
+                .join("Everything64.dll"),
+        );
+        candidates.push(
+            cwd.join("src-tauri")
+                .join("assets")
+                .join("dll")
+                .join("Everything32.dll"),
+        );
     }
-    candidates.push(PathBuf::from(r"C:\Program Files\Everything\Everything64.dll"));
-    candidates.push(PathBuf::from(r"C:\Program Files (x86)\Everything\Everything32.dll"));
+    candidates.push(PathBuf::from(
+        r"C:\Program Files\Everything\Everything64.dll",
+    ));
+    candidates.push(PathBuf::from(
+        r"C:\Program Files (x86)\Everything\Everything32.dll",
+    ));
     candidates
 }
 
