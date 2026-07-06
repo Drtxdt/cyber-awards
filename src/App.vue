@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { invoke } from "@tauri-apps/api/core";
-import type { EverythingStatus, HonorCategory, HonorItem, HonorReport } from "./types";
+import type { DebugReport, EverythingStatus, HonorCategory, HonorItem, HonorReport } from "./types";
+
+const bgmUrl = new URL("../assests/Herbert von Karajan - 拉德斯基进行曲.ogg", import.meta.url).href;
 
 type ViewState = "checking" | "missing" | "ready" | "scanning" | "done" | "error";
 
@@ -10,8 +12,8 @@ const statusMessage = ref("");
 const errorMessage = ref("");
 const report = ref<HonorReport | null>(null);
 const muted = ref(false);
-const audioContext = ref<AudioContext | null>(null);
-const audioTimer = ref<number | null>(null);
+const bgmAudio = ref<HTMLAudioElement | null>(null);
+const exportingDebug = ref(false);
 
 const categoryLabels: Record<HonorCategory, string> = {
   messaging: "通讯软件代表团",
@@ -96,6 +98,28 @@ async function scanHonors() {
   }
 }
 
+async function exportDebugReport() {
+  exportingDebug.value = true;
+  try {
+    const debugReport = await invoke<DebugReport>("export_debug_report");
+    const content = JSON.stringify(debugReport, null, 2);
+    const blob = new Blob([content], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `cyber-awards-debug-${debugReport.generatedAt.replace(/[:.]/g, "-")}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    errorMessage.value = `调试报告导出失败：${String(error)}`;
+    state.value = "error";
+  } finally {
+    exportingDebug.value = false;
+  }
+}
+
 function delay(ms: number) {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
@@ -128,45 +152,29 @@ function toggleMute() {
 }
 
 function startMusic() {
-  if (muted.value || audioTimer.value !== null) {
+  if (muted.value) {
     return;
   }
-  const AudioCtor = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtor) {
+  const audio = bgmAudio.value;
+  if (!audio) {
     return;
   }
-  const context = audioContext.value ?? new AudioCtor();
-  audioContext.value = context;
-  const playPhrase = () => {
-    const now = context.currentTime;
-    const notes = [392, 523, 659, 784, 659, 784];
-    notes.forEach((frequency, index) => {
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = index % 2 === 0 ? "square" : "triangle";
-      oscillator.frequency.value = frequency;
-      gain.gain.setValueAtTime(0.0001, now + index * 0.16);
-      gain.gain.exponentialRampToValueAtTime(0.08, now + index * 0.16 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.16 + 0.13);
-      oscillator.connect(gain).connect(context.destination);
-      oscillator.start(now + index * 0.16);
-      oscillator.stop(now + index * 0.16 + 0.14);
-    });
-  };
-  playPhrase();
-  audioTimer.value = window.setInterval(playPhrase, 1800);
+  audio.volume = 0.42;
+  audio.loop = true;
+  void audio.play().catch(() => undefined);
 }
 
 function stopMusic() {
-  if (audioTimer.value !== null) {
-    window.clearInterval(audioTimer.value);
-    audioTimer.value = null;
+  const audio = bgmAudio.value;
+  if (audio) {
+    audio.pause();
   }
 }
 </script>
 
 <template>
   <main class="app-shell" :class="`state-${state}`">
+    <audio ref="bgmAudio" :src="bgmUrl" preload="auto" loop></audio>
     <div class="sky sky-a">✦ ✹ ✦</div>
     <div class="sky sky-b">🎆 🎊 🧧</div>
     <button class="sound-toggle" type="button" @click="toggleMute">
@@ -221,6 +229,13 @@ function stopMusic() {
       <div class="award-banner">
         <span>年度最终大奖</span>
         <strong>{{ report.finalAward }}</strong>
+      </div>
+
+      <div class="debug-actions">
+        <button class="secondary-button" type="button" :disabled="exportingDebug" @click="exportDebugReport">
+          {{ exportingDebug ? "正在整理调试 JSON..." : "导出调试 JSON" }}
+        </button>
+        <p>导出的 JSON 只包含 Everything 索引元数据和分类结果，方便把未确认的大文件候选加入后续正式规则。</p>
       </div>
 
       <div class="stats-grid">

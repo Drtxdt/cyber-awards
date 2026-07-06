@@ -70,6 +70,34 @@ pub struct HonorReport {
     pub easter_egg: Option<String>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RawDebugItem {
+    pub path: String,
+    pub size_bytes: Option<u64>,
+    pub matched_category: Option<HonorCategory>,
+    pub matched_rule_id: Option<String>,
+    pub matched_rule_name: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DebugLargeCandidate {
+    pub path: String,
+    pub size_bytes: Option<u64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DebugReport {
+    pub schema_version: u32,
+    pub generated_at: String,
+    pub report: HonorReport,
+    pub raw_large_candidates: Vec<RawDebugItem>,
+    pub unknown_large_candidates: Vec<DebugLargeCandidate>,
+    pub notes: Vec<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FinalAward {
     pub title: String,

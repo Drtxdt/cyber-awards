@@ -1,8 +1,8 @@
 use crate::awards::generate_final_award;
 use crate::classifier::extract_versions;
 use crate::models::{
-    EverythingStatus, HonorCategory, HonorItem, HonorReport, HonorTotals, IndexedPath,
-    SpotlightMetric,
+    DebugLargeCandidate, DebugReport, EverythingStatus, HonorCategory, HonorItem, HonorReport,
+    HonorTotals, IndexedPath, RawDebugItem, SpotlightMetric,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::c_void;
@@ -429,6 +429,42 @@ pub fn collect_honor_report() -> Result<HonorReport, EverythingError> {
     })
 }
 
+pub fn collect_debug_report() -> Result<DebugReport, EverythingError> {
+    let client = EverythingClient::load()?;
+    if !client.is_ready()? {
+        return Err(EverythingError::Unavailable);
+    }
+    let report = collect_honor_report()?;
+    let raw_large = collect_raw_large_debug_items(&client)?;
+    Ok(build_debug_report(report, raw_large))
+}
+
+pub fn build_debug_report(report: HonorReport, raw_large_candidates: Vec<RawDebugItem>) -> DebugReport {
+    let unknown_large_candidates = raw_large_candidates
+        .iter()
+        .filter(|item| item.matched_category.is_none())
+        .map(|item| DebugLargeCandidate {
+            path: item.path.clone(),
+            size_bytes: item.size_bytes,
+        })
+        .collect();
+
+    DebugReport {
+        schema_version: 1,
+        generated_at: OffsetDateTime::now_utc()
+            .format(&time::format_description::well_known::Rfc3339)
+            .unwrap_or_else(|_| "2026-07-06T00:00:00Z".to_string()),
+        report,
+        raw_large_candidates,
+        unknown_large_candidates,
+        notes: vec![
+            "本调试报告只包含 Everything 索引元数据和本程序分类结果，不包含文件内容。".to_string(),
+            "unknownLargeCandidates 可用于人工判断后续是否加入正式娱乐规则。".to_string(),
+            "请不要把本报告用于删除、清理、卸载或优化建议。".to_string(),
+        ],
+    }
+}
+
 pub fn electron_app_roots_from_evidence(evidence: &[IndexedPath]) -> Vec<String> {
     let mut roots = BTreeSet::new();
     for item in evidence {
@@ -630,6 +666,31 @@ fn collect_large_items(client: &EverythingClient) -> Result<Vec<HonorItem>, Ever
             jokes: vec!["巨型荣誉代表，静静展示，不做任何处理。".to_string()],
         })
         .collect())
+}
+
+fn collect_raw_large_debug_items(client: &EverythingClient) -> Result<Vec<RawDebugItem>, EverythingError> {
+    let mut results = client.query("size:>256mb", 200)?;
+    results.sort_by_key(|item| std::cmp::Reverse(item.size_bytes.unwrap_or(0)));
+    Ok(results
+        .into_iter()
+        .map(|item| {
+            let matched = match_rule_for_path(&item.path);
+            RawDebugItem {
+                path: item.path,
+                size_bytes: item.size_bytes,
+                matched_category: matched.map(|rule| rule.category),
+                matched_rule_id: matched.map(|rule| rule.id.to_string()),
+                matched_rule_name: matched.map(|rule| rule.name.to_string()),
+            }
+        })
+        .collect())
+}
+
+fn match_rule_for_path(path: &str) -> Option<&'static SoftwareRule> {
+    let lower = path.to_ascii_lowercase();
+    SOFTWARE_RULES
+        .iter()
+        .find(|rule| rule.terms.iter().any(|term| lower.contains(term)))
 }
 
 #[cfg(windows)]

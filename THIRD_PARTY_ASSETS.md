@@ -17,6 +17,15 @@ The current celebration background, fireworks, confetti, and gong-style loop are
 
 The SDK documentation says the DLL/Lib interface communicates with Everything over IPC and requires Everything to run in the background. The app uses query/result-reading functions only.
 
+## Bundled BGM
+
+- Local file: `assests/Herbert von Karajan - 拉德斯基进行曲.ogg`
+- Purpose: looping celebration BGM during scanning/results
+- Added by: project owner
+- License/source: not recorded in this repository yet
+
+Before public distribution, record the source URL and license for this BGM or replace it with a file whose commercial/public redistribution rights are explicit.
+
 Before bundling external media, record each asset here with:
 
 - Source URL

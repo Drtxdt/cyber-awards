@@ -94,7 +94,8 @@ button {
 }
 
 .sound-toggle,
-.primary-button {
+.primary-button,
+.secondary-button {
   position: relative;
   z-index: 2;
   border: 2px solid #ffe089;
@@ -116,6 +117,17 @@ button {
   padding: 13px 30px;
   font-weight: 900;
   font-size: 18px;
+}
+
+.secondary-button {
+  padding: 10px 22px;
+  font-weight: 900;
+}
+
+.secondary-button:disabled {
+  cursor: wait;
+  filter: grayscale(0.4);
+  opacity: 0.72;
 }
 
 .hero,
@@ -283,6 +295,26 @@ h1 {
 .award-banner strong {
   min-width: 0;
   font-size: clamp(28px, 5vw, 56px);
+  overflow-wrap: anywhere;
+}
+
+.debug-actions {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  color: #fff7d1;
+  background: rgba(96, 0, 0, 0.42);
+  border: 1px solid rgba(255, 224, 120, 0.45);
+}
+
+.debug-actions p {
+  min-width: 0;
+  margin: 0;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
@@ -521,6 +553,10 @@ h1 {
   }
 
   .section-title {
+    display: grid;
+  }
+
+  .debug-actions {
     display: grid;
   }
 }

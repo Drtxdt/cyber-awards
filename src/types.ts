@@ -53,3 +53,25 @@ export type HonorReport = {
   finalAward: string;
   easterEgg?: string | null;
 };
+
+export type RawDebugItem = {
+  path: string;
+  sizeBytes?: number | null;
+  matchedCategory?: HonorCategory | null;
+  matchedRuleId?: string | null;
+  matchedRuleName?: string | null;
+};
+
+export type DebugLargeCandidate = {
+  path: string;
+  sizeBytes?: number | null;
+};
+
+export type DebugReport = {
+  schemaVersion: number;
+  generatedAt: string;
+  report: HonorReport;
+  rawLargeCandidates: RawDebugItem[];
+  unknownLargeCandidates: DebugLargeCandidate[];
+  notes: string[];
+};
