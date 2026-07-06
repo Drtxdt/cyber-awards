@@ -1,0 +1,28 @@
+[package]
+name = "cyber-awards"
+version = "0.1.0"
+description = "Windows celebration report generator"
+authors = ["cyber-awards"]
+edition = "2021"
+
+[lib]
+name = "cyber_awards_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "cyber-awards"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+libloading = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+thiserror = "2"
+time = { version = "0.3", features = ["formatting", "macros"] }
+
+[dev-dependencies]
+pretty_assertions = "1"
