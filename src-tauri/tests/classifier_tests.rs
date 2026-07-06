@@ -28,6 +28,33 @@ fn classifies_common_windows_honor_paths() {
 }
 
 #[test]
+fn classifies_debug_report_large_candidates_as_honors() {
+    let developer_paths = [
+        r"D:\wsl\Ubuntu-22.04\ext4.vhdx",
+        r"D:\Virtual Machines\Ubuntu 64 位-s004.vmdk",
+        r"D:\docker-wsl\DockerDesktopWSL\disk\docker_data.vhdx",
+        r"E:\OpenSource\whisper.cpp\ggml-medium.bin",
+        r"E:\OpenSource\rknn-toolkit2\rknn140\lib\python3.8\site-packages\torch\lib\libtorch_cuda.so",
+        r"C:\Users\dell\AppData\Local\Raspberry Pi\Raspberry Pi Imager\cache\lastdownload.cache",
+        r"D:\Unity\Editor\Data\Resources\PackageManager\Editor\com.unity.burst-1.8.21.tgz",
+        r"D:\nvm\v22.14.0\node_modules\@openai\codex\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin\codex.exe",
+    ];
+    for path in developer_paths {
+        assert_eq!(classify_path(path), Some(HonorCategory::Developer), "{path}");
+    }
+
+    let cache_paths = [
+        r"C:\Users\dell\AppData\Local\JetBrains\IntelliJIdea2025.1\tmp\patch-update\patch.jar",
+        r"E:\my_code\AI-novel\src-tauri\target\debug\novelflow_studio_lib.lib",
+        r"E:\HNU-resourses\.git\objects\pack\pack-e6f7567adf2d2e3a13df1b9635610a96eccd6a52.pack",
+        r"C:\Users\dell\AppData\Roaming\baidu\BaiduNetdisk\AutoUpdate\Download\MainApp\fullpackage.cab",
+    ];
+    for path in cache_paths {
+        assert_eq!(classify_path(path), Some(HonorCategory::Cache), "{path}");
+    }
+}
+
+#[test]
 fn extracts_tool_versions_without_duplicates() {
     let versions = extract_versions(&[
         r"C:\Program Files\nodejs\node-v20.11.1.exe".to_string(),

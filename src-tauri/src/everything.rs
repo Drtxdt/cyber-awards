@@ -199,15 +199,58 @@ pub const SOFTWARE_RULES: &[SoftwareRule] = &[
         id: "docker",
         name: "Docker",
         category: HonorCategory::Developer,
-        terms: &["docker.exe", "docker desktop"],
+        terms: &["docker.exe", "docker desktop", "docker_data.vhdx", "\\docker-wsl\\"],
         jokes: &["您的电脑里可能已经住着几台 Ubuntu。"],
     },
     SoftwareRule {
         id: "wsl",
         name: "WSL",
         category: HonorCategory::Developer,
-        terms: &["wsl.exe", "ubuntu.exe", "debian.exe"],
+        terms: &["wsl.exe", "ubuntu.exe", "debian.exe", "\\wsl\\", "ext4.vhdx", "\\windowsapps\\canonicalgrouplimited"],
         jokes: &["Windows 与 Linux 在此握手言欢。"],
+    },
+    SoftwareRule {
+        id: "virtual-machines",
+        name: "虚拟机联合代表队",
+        category: HonorCategory::Developer,
+        terms: &["\\virtual machines\\", ".vmdk", ".vmem", "vmware\\installercache"],
+        jokes: &["一台电脑开大会，里面还坐着好几台电脑。"],
+    },
+    SoftwareRule {
+        id: "ai-toolkit",
+        name: "AI 炼丹炉",
+        category: HonorCategory::Developer,
+        terms: &[
+            "ggml-",
+            "whisper.cpp",
+            "rknn-toolkit",
+            "libtorch",
+            "torch_cuda",
+            "torch\\lib",
+            "tensorflow\\python\\_pywrap",
+        ],
+        jokes: &["显卡还没上台，CUDA 先把红毯铺满了。"],
+    },
+    SoftwareRule {
+        id: "raspberry-pi",
+        name: "树莓派外派办事处",
+        category: HonorCategory::Developer,
+        terms: &["raspberry pi imager", "raspberry pi\\imager", "lastdownload.cache"],
+        jokes: &["小板子尚未到场，镜像先占了座。"],
+    },
+    SoftwareRule {
+        id: "unity",
+        name: "Unity 片场",
+        category: HonorCategory::Developer,
+        terms: &["\\unity\\editor\\", "\\locallow\\unity\\", "com.unity."],
+        jokes: &["游戏引擎表示：我只是路过，顺便搭了个摄影棚。"],
+    },
+    SoftwareRule {
+        id: "codex",
+        name: "Codex 打工席",
+        category: HonorCategory::Developer,
+        terms: &["codex.exe", "openai.chatgpt", "@openai\\codex", "openai.codex"],
+        jokes: &["自动化同事已入职，并自带工牌。"],
     },
     SoftwareRule {
         id: "git",
@@ -271,6 +314,34 @@ pub const SOFTWARE_RULES: &[SoftwareRule] = &[
         category: HonorCategory::Cache,
         terms: &["\\conda\\pkgs", "\\anaconda3\\pkgs", "\\miniforge3\\pkgs"],
         jokes: &["科学计算后勤部获得优秀组织奖。"],
+    },
+    SoftwareRule {
+        id: "jetbrains-patches",
+        name: "JetBrains 更新礼盒",
+        category: HonorCategory::Cache,
+        terms: &["\\jetbrains\\", "\\patch-update\\patch-"],
+        jokes: &["IDE 豪华补丁包，像俄罗斯套娃一样排队进场。"],
+    },
+    SoftwareRule {
+        id: "tauri-build-cache",
+        name: "Tauri / Rust 构建勋章",
+        category: HonorCategory::Cache,
+        terms: &["\\src-tauri\\target\\debug\\", "_lib.lib", "libnovelflow", "liblightmark", ".rlib"],
+        jokes: &["编译器敲过的锣，都会留下金色回声。"],
+    },
+    SoftwareRule {
+        id: "git-pack-cache",
+        name: "Git 压缩史书",
+        category: HonorCategory::Cache,
+        terms: &["\\.git\\objects\\pack\\pack-"],
+        jokes: &["版本历史浓缩成砖，知识密度疑似超标。"],
+    },
+    SoftwareRule {
+        id: "baidu-netdisk-update",
+        name: "网盘更新接待处",
+        category: HonorCategory::Cache,
+        terms: &["\\baidu\\baidunetdisk\\autoupdate", "baidunetdisk\\autoupdate", "fullpackage_"],
+        jokes: &["下载管家举着号码牌：下一位升级包请上台。"],
     },
 ];
 
@@ -437,6 +508,28 @@ pub fn collect_debug_report() -> Result<DebugReport, EverythingError> {
     let report = collect_honor_report()?;
     let raw_large = collect_raw_large_debug_items(&client)?;
     Ok(build_debug_report(report, raw_large))
+}
+
+pub fn export_debug_report_file() -> Result<PathBuf, EverythingError> {
+    let debug_report = collect_debug_report()?;
+    let file_name = debug_report_file_name(&debug_report.generated_at);
+    let path = debug_export_dir().join(file_name);
+    let content = serde_json::to_string_pretty(&debug_report)
+        .map_err(|error| EverythingError::Query(format!("调试报告 JSON 序列化失败：{error}")))?;
+    std::fs::write(&path, content)
+        .map_err(|error| EverythingError::Query(format!("调试报告写入失败：{error}")))?;
+    Ok(path)
+}
+
+pub fn debug_report_file_name(generated_at: &str) -> String {
+    let safe = generated_at
+        .chars()
+        .map(|ch| match ch {
+            ':' | '.' | '\\' | '/' | '*' | '?' | '"' | '<' | '>' | '|' => '-',
+            _ => ch,
+        })
+        .collect::<String>();
+    format!("cyber-awards-debug-{safe}.json")
 }
 
 pub fn build_debug_report(report: HonorReport, raw_large_candidates: Vec<RawDebugItem>) -> DebugReport {
@@ -691,6 +784,16 @@ fn match_rule_for_path(path: &str) -> Option<&'static SoftwareRule> {
     SOFTWARE_RULES
         .iter()
         .find(|rule| rule.terms.iter().any(|term| lower.contains(term)))
+}
+
+fn debug_export_dir() -> PathBuf {
+    std::env::var_os("USERPROFILE")
+        .map(PathBuf::from)
+        .map(|home| home.join("Downloads"))
+        .filter(|path| path.is_dir())
+        .or_else(|| std::env::var_os("HOME").map(PathBuf::from).map(|home| home.join("Downloads")).filter(|path| path.is_dir()))
+        .or_else(|| std::env::current_dir().ok())
+        .unwrap_or_else(|| PathBuf::from("."))
 }
 
 #[cfg(windows)]

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { invoke } from "@tauri-apps/api/core";
-import type { DebugReport, EverythingStatus, HonorCategory, HonorItem, HonorReport } from "./types";
+import type { EverythingStatus, HonorCategory, HonorItem, HonorReport } from "./types";
 
 const bgmUrl = new URL("../assests/Herbert von Karajan - 拉德斯基进行曲.ogg", import.meta.url).href;
 
@@ -14,6 +14,7 @@ const report = ref<HonorReport | null>(null);
 const muted = ref(false);
 const bgmAudio = ref<HTMLAudioElement | null>(null);
 const exportingDebug = ref(false);
+const debugExportPath = ref("");
 
 const categoryLabels: Record<HonorCategory, string> = {
   messaging: "通讯软件代表团",
@@ -87,6 +88,7 @@ async function checkEverything() {
 async function scanHonors() {
   state.value = "scanning";
   report.value = null;
+  debugExportPath.value = "";
   startMusic();
   try {
     await delay(1200);
@@ -100,18 +102,9 @@ async function scanHonors() {
 
 async function exportDebugReport() {
   exportingDebug.value = true;
+  debugExportPath.value = "";
   try {
-    const debugReport = await invoke<DebugReport>("export_debug_report");
-    const content = JSON.stringify(debugReport, null, 2);
-    const blob = new Blob([content], { type: "application/json;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `cyber-awards-debug-${debugReport.generatedAt.replace(/[:.]/g, "-")}.json`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+    debugExportPath.value = await invoke<string>("export_debug_report_file_command");
   } catch (error) {
     errorMessage.value = `调试报告导出失败：${String(error)}`;
     state.value = "error";
@@ -235,7 +228,8 @@ function stopMusic() {
         <button class="secondary-button" type="button" :disabled="exportingDebug" @click="exportDebugReport">
           {{ exportingDebug ? "正在整理调试 JSON..." : "导出调试 JSON" }}
         </button>
-        <p>导出的 JSON 只包含 Everything 索引元数据和分类结果，方便把未确认的大文件候选加入后续正式规则。</p>
+        <p v-if="debugExportPath">已导出到：{{ debugExportPath }}</p>
+        <p v-else>导出的 JSON 只包含 Everything 索引元数据和分类结果，方便把未确认的大文件候选加入后续正式规则。</p>
       </div>
 
       <div class="stats-grid">

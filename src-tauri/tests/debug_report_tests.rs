@@ -1,4 +1,4 @@
-use cyber_awards_lib::everything::build_debug_report;
+use cyber_awards_lib::everything::{build_debug_report, debug_report_file_name};
 use cyber_awards_lib::models::{
     DebugLargeCandidate, HonorCategory, HonorItem, HonorReport, HonorTotals, RawDebugItem,
 };
@@ -71,4 +71,12 @@ fn debug_report_keeps_unknown_large_candidates_for_later_rule_work() {
         .notes
         .iter()
         .any(|note| note.contains("Everything 索引元数据")));
+}
+
+#[test]
+fn debug_report_file_name_is_windows_safe() {
+    let name = debug_report_file_name("2026-07-06T12:34:56.789Z");
+
+    assert_eq!(name, "cyber-awards-debug-2026-07-06T12-34-56-789Z.json");
+    assert!(!name.contains(':'));
 }
